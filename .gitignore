@@ -1,0 +1,13 @@
+# Personal Telegram data - never commit
+DataExport/
+DataExport_*/
+result.json
+chats/
+profile_pictures/
+stories/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/

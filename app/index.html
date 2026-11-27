@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram Export Viewer</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- Export picker -->
+<div id="picker" class="screen hidden">
+  <div class="picker-card">
+    <div class="picker-logo"><img src="icon.svg" alt=""></div>
+    <h1>Telegram Export Viewer</h1>
+    <p class="muted">Choose the export to open</p>
+    <div id="picker-list" class="picker-list"></div>
+    <div class="picker-root">
+      <label for="root-input">Exports folder</label>
+      <div class="root-row">
+        <input id="root-input" type="text" spellcheck="false">
+        <button id="root-apply" class="btn">Refresh</button>
+      </div>
+      <div id="root-error" class="error"></div>
+    </div>
+    <button id="picker-cancel" class="btn link hidden">Cancel</button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div id="loading" class="screen hidden">
+  <div class="spinner"></div>
+  <div id="loading-text">Caricamento…</div>
+</div>
+
+<!-- Application -->
+<div id="app" class="hidden">
+  <aside id="sidebar">
+    <div class="side-head">
+      <button id="menu-btn" class="icon-btn" title="Menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        <input id="search" type="text" placeholder="Search" autocomplete="off" spellcheck="false">
+        <button id="search-clear" class="hidden" title="Clear">×</button>
+      </div>
+    </div>
+    <div id="folders" class="folders"></div>
+    <div id="chat-list" class="chat-list"></div>
+  </aside>
+
+  <main id="main">
+    <div id="empty" class="empty chat-bg">
+      <span class="pill">Select a chat to start viewing</span>
+    </div>
+    <div id="chat" class="hidden">
+      <header id="chat-head">
+        <div id="ch-avatar" class="avatar"></div>
+        <div class="ch-info">
+          <div id="ch-name"></div>
+          <div id="ch-sub" class="muted"></div>
+        </div>
+        <button id="btn-date" class="icon-btn" title="Jump to date">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        </button>
+        <button id="btn-media" class="icon-btn" title="Shared media">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>
+        </button>
+        <button id="btn-find" class="icon-btn" title="Search in chat (Ctrl+F)">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+        </button>
+        <input id="date-input" type="date" class="date-hidden">
+      </header>
+      <div id="find-bar" class="hidden">
+        <input id="find-input" type="text" placeholder="Search this chat" autocomplete="off" spellcheck="false">
+        <span id="find-count" class="muted"></span>
+        <button id="find-up" class="icon-btn small" title="Previous (older)"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+        <button id="find-down" class="icon-btn small" title="Next (newer)"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button id="find-close" class="icon-btn small" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div id="messages" class="chat-bg">
+        <div id="msg-inner"></div>
+      </div>
+      <button id="to-bottom" class="hidden" title="Scroll to bottom">
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+  </main>
+</div>
+
+<!-- Side menu -->
+<div id="drawer-back" class="hidden"></div>
+<nav id="drawer">
+  <div class="drawer-head">
+    <div id="dr-avatar" class="avatar big"></div>
+    <div id="dr-name"></div>
+    <div id="dr-phone" class="dr-sub"></div>
+  </div>
+  <button data-act="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My profile</button>
+  <button data-act="contacts"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 010 7M18 14c2 .7 3.2 2.3 3.7 5"/></svg>Contacts</button>
+  <button data-act="stories"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="4 2.5"/><circle cx="12" cy="12" r="4"/></svg>Stories</button>
+  <button data-act="switch"><svg viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 016 5h4l2 2h6a2.5 2.5 0 012.5 2.5v7A2.5 2.5 0 0118 19H6a2.5 2.5 0 01-2.5-2.5z"/></svg>Switch export</button>
+  <button data-act="theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>Night mode<span id="theme-switch" class="switch"></span></button>
+  <div id="dr-export" class="dr-foot"></div>
+</nav>
+
+<!-- Generic dialog -->
+<div id="modal-back" class="hidden">
+  <div id="modal">
+    <div class="modal-head"><span id="modal-title"></span><button id="modal-close" class="icon-btn small"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Media viewer -->
+<div id="viewer" class="hidden">
+  <div class="v-top">
+    <div class="v-info"><div id="v-from"></div><div id="v-date"></div></div>
+    <div class="v-actions">
+      <button id="v-goto" title="Show in chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></button>
+      <button id="v-reveal" title="Show in folder"><svg viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 016 5h4l2 2h6a2.5 2.5 0 012.5 2.5v7A2.5 2.5 0 0118 19H6a2.5 2.5 0 01-2.5-2.5z"/></svg></button>
+      <button id="v-close" title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <button id="v-prev" class="v-nav"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div id="v-stage"></div>
+  <button id="v-next" class="v-nav"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div id="v-caption"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
