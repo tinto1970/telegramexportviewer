@@ -6,6 +6,18 @@ Everything runs locally: a tiny HTTP server bound to `localhost` serves the expo
 
 > Not affiliated with or endorsed by Telegram. "Telegram" is a trademark of its respective owner.
 
+![Private chat with voice message, location and photo](docs/screenshots/light.png)
+
+| Group chat with poll | Night mode |
+|---|---|
+| ![Group chat](docs/screenshots/group.png) | ![Night mode](docs/screenshots/dark.png) |
+
+| Search across all chats |
+|---|
+| ![Search](docs/screenshots/search.png) |
+
+<sub>All screenshots use fictional demo data (see [Try it with demo data](#try-it-with-demo-data)).</sub>
+
 ## Features
 
 - Chat list with folders (All / Personal / Groups / Channels / Left), sorted by last activity
@@ -50,6 +62,15 @@ If there is only one export it opens directly. Otherwise a picker lists the expo
 
 Closing the window also stops the local server.
 
+### Try it with demo data
+
+No export at hand? Generate a small fictional one (made-up people, generated pictures) and open it:
+
+```
+pwsh tools\make-demo.ps1
+TelegramExportViewer.cmd -Root demo\DataExport
+```
+
 ### Command-line options
 
 ```
@@ -71,6 +92,8 @@ server.cs                  local HTTP server (static files, export discovery, me
 app/index.html             UI markup
 app/app.css                styles (day/night themes)
 app/app.js                 UI logic
+tools/make-demo.ps1        generates a fictional demo export
+docs/screenshots/          README screenshots
 ```
 
 ## Privacy
